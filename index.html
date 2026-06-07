@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZOO TYCOON</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #edf2f7;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #1e3a8a;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .1);
+        }
+
+        .form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        input,
+        select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #2563eb;
+        }
+
+        .start-btn {
+            background: #22c55e;
+        }
+
+        .stop-btn {
+            background: #f59e0b;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 14px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .active {
+            background: #22c55e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .paused {
+            background: #f59e0b;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .expired {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .stats {
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        @media(max-width:768px) {
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1 class="title">
+            ZOO TYCOON
+        </h1>
+
+        <div class="card">
+
+            <div class="stats">
+                จำนวนลูกค้า :
+                <span id="totalUsers">0</span>
+            </div>
+
+            <div class="form">
+
+                <input type="text" id="name" placeholder="ชื่อลูกค้า">
+
+                <input type="text" id="number" placeholder="เบอร์ไอดี">
+
+                <select id="package">
+
+                    <option value="1">
+                        รายวัน (1 วัน)
+                    </option>
+
+                    <option value="5">
+                        ราย 5 วัน
+                    </option>
+
+                    <option value="morning">
+                        รีเช้า (06:00)
+                    </option>
+
+                    <option value="evening">
+                        รีเย็น (18:00)
+                    </option>
+
+                </select>
+
+                <button class="add-btn" onclick="addCustomer()">
+                    เพิ่มลูกค้า
+                </button>
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ชื่อลูกค้า</th>
+                        <th>เบอร์ไอดี</th>
+                        <th>แพ็กเกจ</th>
+                        <th>เวลาคงเหลือ</th>
+                        <th>สถานะ</th>
+                        <th>ควบคุม</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableBody">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let customers =
+            JSON.parse(
+                localStorage.getItem("customers")
+            ) || [];
+
+        function saveData() {
+
+            localStorage.setItem(
+                "customers",
+                JSON.stringify(customers)
+            );
+
+        }
+
+        function addCustomer() {
+
+            const name =
+                document.getElementById("name")
+                    .value.trim();
+
+            const number =
+                document.getElementById("number")
+                    .value.trim();
+
+            const packageType =
+                document.getElementById("package")
+                    .value;
+
+            let duration;
+            let packageName;
+
+            if (packageType == "1") {
+
+                duration = 1;
+                packageName = "รายวัน";
+
+            }
+            else if (packageType == "5") {
+
+                duration = 5;
+                packageName = "ราย 5 วัน";
+
+            }
+            else if (packageType == "morning") {
+
+                duration = 0.5;
+                packageName = "รีเช้า (06:00)";
+
+            }
+            else if (packageType == "evening") {
+
+                duration = 0.5;
+                packageName = "รีเย็น (18:00)";
+
+            }
+
+            if (!name || !number) {
+
+                alert("กรอกข้อมูลให้ครบ");
+                return;
+
+            }
+
+            customers.push({
+
+                name,
+                number,
+
+                duration,
+                packageName,
+
+                running: false,
+
+                remainMs:
+                    duration *
+                    24 *
+                    60 *
+                    60 *
+                    1000,
+
+                expire: null
+
+            });
+
+            saveData();
+
+            document.getElementById("name")
+                .value = "";
+
+            document.getElementById("number")
+                .value = "";
+
+            render();
+
+        }
+
+        function startTimer(index) {
+
+            let c = customers[index];
+
+            if (c.running) return;
+
+            if (c.remainMs <= 0) return;
+
+            c.running = true;
+
+            c.expire =
+                Date.now() + c.remainMs;
+
+            saveData();
+            render();
+
+        }
+
+        function stopTimer(index) {
+
+            let c = customers[index];
+
+            if (!c.running) return;
+
+            c.remainMs =
+                c.expire - Date.now();
+
+            if (c.remainMs < 0) {
+
+                c.remainMs = 0;
+
+            }
+
+            c.running = false;
+            c.expire = null;
+
+            saveData();
+            render();
+
+        }
+
+        function deleteCustomer(index) {
+
+            if (confirm("ต้องการลบลูกค้าคนนี้?")) {
+
+                customers.splice(index, 1);
+
+                saveData();
+                render();
+
+            }
+
+        }
+
+        function formatTime(ms) {
+
+            let days =
+                Math.floor(ms / 86400000);
+
+            let hours =
+                Math.floor(
+                    (ms % 86400000)
+                    / 3600000
+                );
+
+            let mins =
+                Math.floor(
+                    (ms % 3600000)
+                    / 60000
+                );
+
+            let secs =
+                Math.floor(
+                    (ms % 60000)
+                    / 1000
+                );
+
+            return `${days} วัน ${hours} ชม ${mins} นาที ${secs} วิ`;
+
+        }
+
+        function render() {
+
+            let html = "";
+
+            customers.forEach((c, index) => {
+
+                let remain;
+
+                if (c.running) {
+
+                    remain =
+                        c.expire - Date.now();
+
+                    if (remain <= 0) {
+
+                        remain = 0;
+
+                        c.running = false;
+                        c.expire = null;
+                        c.remainMs = 0;
+
+                        saveData();
+
+                    }
+
+                } else {
+
+                    remain = c.remainMs;
+
+                }
+
+                if (!c.packageName) {
+
+                    if (c.duration == 1) {
+
+                        c.packageName = "รายวัน";
+
+                    } else if (c.duration == 5) {
+
+                        c.packageName = "ราย 5 วัน";
+
+                    } else {
+
+                        c.packageName = "รายรี";
+
+                    }
+
+                }
+
+                let status;
+
+                if (remain <= 0) {
+
+                    status =
+                        '<span class="expired">หมดอายุ</span>';
+
+                } else if (c.running) {
+
+                    status =
+                        '<span class="active">กำลังใช้งาน</span>';
+
+                } else {
+
+                    status =
+                        '<span class="paused">รอเริ่ม</span>';
+
+                }
+
+                html += `
+
+<tr>
+
+<td>${c.name}</td>
+
+<td>${c.number}</td>
+
+<td>${c.packageName}</td>
+
+<td>
+${remain > 0
+                        ? formatTime(remain)
+                        : 'หมดเวลา'}
+</td>
+
+<td>${status}</td>
+
+<td>
+
+<div class="action-buttons">
+
+<button
+class="start-btn"
+onclick="startTimer(${index})">
+▶️ เริ่ม
+</button>
+
+<button
+class="stop-btn"
+onclick="stopTimer(${index})">
+⏸️ หยุด
+</button>
+
+<button
+class="delete-btn"
+onclick="deleteCustomer(${index})">
+❌ ลบ
+</button>
+
+</div>
+
+</td>
+
+</tr>
+
+`;
+
+            });
+
+            document.getElementById(
+                "tableBody"
+            ).innerHTML = html;
+
+            document.getElementById(
+                "totalUsers"
+            ).textContent =
+                customers.length;
+
+        }
+
+        setInterval(render, 1000);
+
+        render();
+
+    </script>
+
+</body>
+
+</html>
